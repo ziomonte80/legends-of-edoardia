@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data:; img-src 'self' data: https:; style-src 'self' 'unsafe-inline';">
+    <title>Legends of Edoardia - Fantasy RPG</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a0a2e 50%, #0f0520 100%);
+            color: #e0d5c7;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Sfondo animato con stelle */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20% 30%, white, transparent),
+                radial-gradient(2px 2px at 60% 70%, white, transparent),
+                radial-gradient(1px 1px at 50% 50%, white, transparent),
+                radial-gradient(1px 1px at 80% 10%, white, transparent),
+                radial-gradient(2px 2px at 90% 60%, white, transparent);
+            background-size: 200% 200%;
+            animation: twinkle 8s ease-in-out infinite;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 0.8; }
+        }
+
+        /* Container principale */
+        .game-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Titolo del gioco */
+        .game-title {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            font-size: 4rem;
+            text-align: center;
+            color: #ffd700;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5),
+                         0 0 40px rgba(138, 43, 226, 0.3);
+            margin: 40px 0;
+            letter-spacing: 4px;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 0 40px rgba(138, 43, 226, 0.3); }
+            50% { text-shadow: 0 0 30px rgba(255, 215, 0, 0.8), 0 0 60px rgba(138, 43, 226, 0.5); }
+        }
+
+        .game-subtitle {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            text-align: center;
+            color: #b8a68a;
+            font-size: 1.2rem;
+            margin-top: -20px;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+        }
+
+        /* Pannelli */
+        .panel {
+            background: linear-gradient(135deg, rgba(20, 10, 40, 0.9) 0%, rgba(40, 20, 60, 0.85) 100%);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 20px auto;
+            max-width: 800px;
+            box-shadow: 0 10px 40px rgba(138, 43, 226, 0.4),
+                        inset 0 0 20px rgba(255, 215, 0, 0.1);
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pulsanti */
+        .btn {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            background: linear-gradient(135deg, #4a1a6b 0%, #6b2a8b 100%);
+            color: #ffd700;
+            border: 2px solid #ffd700;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: block;
+            width: 100%;
+            margin: 15px 0;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, #6b2a8b 0%, #8b3aab 100%);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #1a3a5b 0%, #2a4a7b 100%);
+            font-size: 1rem;
+            padding: 12px 30px;
+        }
+
+        /* Menu principale */
+        .main-menu {
+            text-align: center;
+        }
+
+        /* Form */
+        .form-group {
+            margin: 25px 0;
+        }
+
+        label {
+            display: block;
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            color: #ffd700;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(10, 5, 20, 0.7);
+            border: 2px solid #8b7355;
+            border-radius: 5px;
+            color: #e0d5c7;
+            font-size: 1rem;
+            font-family: Georgia, 'Times New Roman', serif;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+        }
+
+        /* Selezione classi */
+        .class-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .class-card {
+            background: linear-gradient(135deg, rgba(30, 15, 50, 0.8) 0%, rgba(50, 25, 70, 0.8) 100%);
+            border: 2px solid #6b5b95;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .class-card:hover {
+            border-color: #ffd700;
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .class-card.selected {
+            border-color: #ffd700;
+            background: linear-gradient(135deg, rgba(50, 25, 70, 0.9) 0%, rgba(70, 35, 90, 0.9) 100%);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .class-image {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            border: 3px solid #ffd700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+
+        .class-mage { 
+            background: radial-gradient(circle, #8b3aff 0%, #4a0080 100%);
+        }
+        
+        .class-mage::before {
+            content: "⭐";
+        }
+        
+        .class-warrior { 
+            background: radial-gradient(circle, #ff4444 0%, #800000 100%);
+        }
+        
+        .class-warrior::before {
+            content: "⚔️";
+        }
+        
+        .class-shadow { 
+            background: radial-gradient(circle, #333333 0%, #000000 100%);
+        }
+        
+        .class-shadow::before {
+            content: "🗡️";
+        }
+
+        .class-name {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            color: #ffd700;
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .class-description {
+            font-size: 0.9rem;
+            color: #b8a68a;
+            margin-bottom: 10px;
+        }
+
+        .class-abilities {
+            font-size: 0.85rem;
+            color: #9cc5ff;
+            font-style: italic;
+        }
+
+        /* Riepilogo */
+        .summary {
+            background: rgba(10, 5, 20, 0.6);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .summary h3 {
+            font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+            color: #ffd700;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 215, 0, 0.2);
+        }
+
+        .summary-label {
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .summary-value {
+            color: #b8a68a;
+        }
+
+        /* Impostazioni */
+        .settings-group {
+            margin: 30px 0;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        /* Messaggio di stato */
+        .status-message {
+            background: rgba(255, 215, 0, 0.2);
+            border: 1px solid #ffd700;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: center;
+            color: #ffd700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2.5rem;
+            }
+            
+            .panel {
+                padding: 20px;
+            }
+            
+            .class-selection {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sfondo stelle animate -->
+    <div class="stars"></div>
+
+    <!-- Container principale del gioco -->
+    <div class="game-container">
+        <!-- Titolo del gioco -->
+        <h1 class="game-title">LEGENDS OF EDOARDIA</h1>
+        <p class="game-subtitle">L'Antica Profezia Si Risveglia</p>
+
+        <!-- Menu principale -->
+        <div id="mainMenu" class="panel active">
+            <div class="main-menu">
+                <button class="btn" onclick="showPanel('newGame')">⚔️ Nuova Partita</button>
+                <button class="btn" onclick="showPanel('loadGame')">📜 Carica Partita</button>
+                <button class="btn" onclick="showPanel('settings')">⚙️ Impostazioni</button>
+            </div>
+        </div>
+
+        <!-- Pannello Nuova Partita -->
+        <div id="newGame" class="panel">
+            <h2 style="font-family: 'Cinzel', serif; color: #ffd700; text-align: center; margin-bottom: 30px;">Nuova Partita</h2>
+            
+            <div class="form-group">
+                <label for="gameName">Nome della Partita</label>
+                <input type="text" id="gameName" placeholder="Inserisci il nome della tua avventura...">
+            </div>
+
+            <div class="form-group">
+                <label>Data e Ora</label>
+                <input type="text" id="gameDate" readonly style="background: rgba(10, 5, 20, 0.5);">
+            </div>
+
+            <button class="btn" onclick="createGame()">🎮 Crea Partita</button>
+            <button class="btn btn-secondary" onclick="showPanel('mainMenu')">← Indietro</button>
+        </div>
+
+        <!-- Pannello Creazione Personaggio -->
+        <div id="characterCreation" class="panel">
+            <h2 style="font-family: 'Cinzel', serif; color: #ffd700; text-align: center; margin-bottom: 30px;">Creazione Personaggio</h2>
+            
+            <div class="form-group">
+                <label for="characterName">Nome del Personaggio</label>
+                <input type="text" id="characterName" placeholder="Come si chiamerà il tuo eroe?">
+            </div>
+
+            <div class="form-group">
+                <label>Scegli la tua Classe</label>
+                <div class="class-selection">
+                    <!-- Mago -->
+                    <div class="class-card" onclick="selectClass('mago')">
+                        <div class="class-image class-mage"></div>
+                        <div class="class-name">Mago</div>
+                        <div class="class-description">Maestro delle arti arcane, manipola l'energia magica per sconfiggere i nemici</div>
+                        <div class="class-abilities">Magia • Mana • Incantesimi Elementali</div>
+                    </div>
+
+                    <!-- Guerriero -->
+                    <div class="class-card" onclick="selectClass('guerriero')">
+                        <div class="class-image class-warrior"></div>
+                        <div class="class-name">Guerriero</div>
+                        <div class="class-description">Combattente possente, esperto nell'uso di armi e armature pesanti</div>
+                        <div class="class-abilities">Forza • Resistenza • Combattimento Corpo a Corpo</div>
+                    </div>
+
+                    <!-- Ombra Sussurrante -->
+                    <div class="class-card" onclick="selectClass('ombra')">
+                        <div class="class-image class-shadow"></div>
+                        <div class="class-name">Ombra Sussurrante</div>
+                        <div class="class-description">Assassino furtivo che padroneggia le ombre e gli attacchi letali</div>
+                        <div class="class-abilities">Furtività • Agilità • Veleno • Attacchi Critici</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="confirmCharacter()">✨ Conferma Personaggio</button>
+            <button class="btn btn-secondary" onclick="showPanel('newGame')">← Indietro</button>
+        </div>
+
+        <!-- Pannello Riepilogo -->
+        <div id="summary" class="panel">
+            <div class="summary">
+                <h3>🎭 Riepilogo Avventura</h3>
+                <div class="summary-item">
+                    <span class="summary-label">Nome Partita:</span>
+                    <span class="summary-value" id="summaryGameName">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Data Creazione:</span>
+                    <span class="summary-value" id="summaryDate">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Nome Personaggio:</span>
+                    <span class="summary-value" id="summaryCharName">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Classe:</span>
+                    <span class="summary-value" id="summaryClass">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Abilità Speciali:</span>
+                    <span class="summary-value" id="summaryAbilities">-</span>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <p style="font-family: 'Cinzel', serif; color: #ffd700; font-size: 1.3rem; margin-bottom: 20px;">
+                    La tua avventura sta per iniziare...
+                </p>
+                <button class="btn" onclick="startAdventure()">🗡️ Inizia l'Avventura!</button>
+                <button class="btn btn-secondary" onclick="showPanel('mainMenu')">← Torna al Menu</button>
+            </div>
+        </div>
+
+        <!-- Pannello Carica Partita -->
+        <div id="loadGame" class="panel">
+            <h2 style="font-family: 'Cinzel', serif; color: #ffd700; text-align: center; margin-bottom: 30px;">Carica Partita</h2>
+            
+            <div class="status-message">
+                📂 Nessuna partita salvata disponibile
+            </div>
+
+            <p style="text-align: center; color: #b8a68a; margin: 30px 0;">
+                Non ci sono salvataggi disponibili. Inizia una nuova avventura per creare il tuo primo salvataggio!
+            </p>
+
+            <button class="btn btn-secondary" onclick="showPanel('mainMenu')">← Indietro</button>
+        </div>
+
+        <!-- Pannello Impostazioni -->
+        <div id="settings" class="panel">
+            <h2 style="font-family: 'Cinzel', serif; color: #ffd700; text-align: center; margin-bottom: 30px;">Impostazioni</h2>
+            
+            <div class="settings-group">
+                <label>Qualità Grafica</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="graphics" value="bassa" id="graphicsLow">
+                        <label for="graphicsLow" style="margin: 0; font-size: 1rem;">Bassa</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="graphics" value="media" id="graphicsMed" checked>
+                        <label for="graphicsMed" style="margin: 0; font-size: 1rem;">Media</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="graphics" value="alta" id="graphicsHigh">
+                        <label for="graphicsHigh" style="margin: 0; font-size: 1rem;">Alta</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="settings-group">
+                <label>Audio</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" name="audio" value="on" id="audioOn" checked>
+                        <label for="audioOn" style="margin: 0; font-size: 1rem;">Attivo</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" name="audio" value="off" id="audioOff">
+                        <label for="audioOff" style="margin: 0; font-size: 1rem;">Disattivo</label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="saveSettings()">💾 Salva Impostazioni</button>
+            <button class="btn btn-secondary" onclick="showPanel('mainMenu')">← Indietro</button>
+        </div>
+    </div>
+
+    <script>
+        // Variabili globali per memorizzare i dati della partita
+        let gameData = {
+            gameName: '',
+            gameDate: '',
+            characterName: '',
+            characterClass: '',
+            abilities: ''
+        };
+
+        // Dati delle classi
+        const classData = {
+            mago: {
+                name: 'Mago',
+                abilities: 'Magia • Mana • Incantesimi Elementali'
+            },
+            guerriero: {
+                name: 'Guerriero',
+                abilities: 'Forza • Resistenza • Combattimento Corpo a Corpo'
+            },
+            ombra: {
+                name: 'Ombra Sussurrante',
+                abilities: 'Furtività • Agilità • Veleno • Attacchi Critici'
+            }
+        };
+
+        // Funzione per mostrare un pannello specifico
+        function showPanel(panelId) {
+            // Nascondi tutti i pannelli
+            const panels = document.querySelectorAll('.panel');
+            panels.forEach(panel => panel.classList.remove('active'));
+
+            // Mostra il pannello richiesto
+            document.getElementById(panelId).classList.add('active');
+
+            // Se mostro il pannello nuova partita, aggiorna la data
+            if (panelId === 'newGame') {
+                updateDateTime();
+            }
+        }
+
+        // Funzione per aggiornare data e ora correnti
+        function updateDateTime() {
+            const now = new Date();
+            const dateString = now.toLocaleDateString('it-IT', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            const timeString = now.toLocaleTimeString('it-IT');
+            
+            document.getElementById('gameDate').value = `${dateString} - ${timeString}`;
+            gameData.gameDate = `${dateString} - ${timeString}`;
+        }
+
+        // Funzione per creare una nuova partita
+        function createGame() {
+            const gameName = document.getElementById('gameName').value.trim();
+            
+            // Validazione: controlla che il nome non sia vuoto
+            if (!gameName) {
+                alert('⚠️ Per favore, inserisci un nome per la partita!');
+                return;
+            }
+
+            // Salva il nome della partita
+            gameData.gameName = gameName;
+
+            // Passa alla creazione del personaggio
+            showPanel('characterCreation');
+        }
+
+        // Funzione per selezionare una classe
+        function selectClass(classType) {
+            // Rimuovi la selezione da tutte le card
+            const cards = document.querySelectorAll('.class-card');
+            cards.forEach(card => card.classList.remove('selected'));
+
+            // Aggiungi la classe selected alla card cliccata
+            event.currentTarget.classList.add('selected');
+
+            // Salva la classe selezionata
+            gameData.characterClass = classType;
+        }
+
+        // Funzione per confermare il personaggio
+        function confirmCharacter() {
+            const characterName = document.getElementById('characterName').value.trim();
+
+            // Validazione: controlla che il nome e la classe siano stati scelti
+            if (!characterName) {
+                alert('⚠️ Per favore, inserisci un nome per il tuo personaggio!');
+                return;
+            }
+
+            if (!gameData.characterClass) {
+                alert('⚠️ Per favore, seleziona una classe per il tuo personaggio!');
+                return;
+            }
+
+            // Salva i dati del personaggio
+            gameData.characterName = characterName;
+            
+            // Ottieni i dati della classe selezionata
+            const selectedClass = classData[gameData.characterClass];
+            gameData.abilities = selectedClass.abilities;
+
+            // Mostra il riepilogo
+            showSummary();
+        }
+
+        // Funzione per mostrare il riepilogo
+        function showSummary() {
+            // Popola i campi del riepilogo
+            document.getElementById('summaryGameName').textContent = gameData.gameName;
+            document.getElementById('summaryDate').textContent = gameData.gameDate;
+            document.getElementById('summaryCharName').textContent = gameData.characterName;
+            document.getElementById('summaryClass').textContent = classData[gameData.characterClass].name;
+            document.getElementById('summaryAbilities').textContent = gameData.abilities;
+
+            // Mostra il pannello riepilogo
+            showPanel('summary');
+        }
+
+        // Funzione per iniziare l'avventura
+        function startAdventure() {
+            alert(`🎮 Benvenuto in Edoardia, ${gameData.characterName}!\n\n` +
+                  `La tua avventura come ${classData[gameData.characterClass].name} sta per iniziare.\n\n` +
+                  `Il destino del regno è nelle tue mani...`);
+            
+            // Ritorna al menu principale
+            showPanel('mainMenu');
+            
+            // Reset dei form
+            document.getElementById('gameName').value = '';
+            document.getElementById('characterName').value = '';
+            document.querySelectorAll('.class-card').forEach(card => card.classList.remove('selected'));
+        }
+
+        // Funzione per salvare le impostazioni
+        function saveSettings() {
+            // Ottieni i valori selezionati
+            const graphics = document.querySelector('input[name="graphics"]:checked').value;
+            const audio = document.querySelector('input[name="audio"]:checked').value;
+
+            // Mostra un messaggio di conferma
+            alert(`✅ Impostazioni salvate con successo!\n\n` +
+                  `Qualità Grafica: ${graphics.toUpperCase()}\n` +
+                  `Audio: ${audio.toUpperCase()}`);
+        }
+
+        // Inizializza la data quando la pagina viene caricata
+        window.onload = function() {
+            updateDateTime();
+        };
+    </script>
+</body>
+</html>
